@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pydantic-settings
+python-dotenv
+email-validator
+pymongo[srv]
+bcrypt
+PyJWT
+httpx
+pytest

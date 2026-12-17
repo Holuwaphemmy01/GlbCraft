@@ -1,0 +1,33 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Databases & Environment
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+*.log
+
+# Workspace runtime artifacts (keep directory structure via .gitkeep)
+workspace/**
+!workspace/
+!workspace/**/
+!workspace/**/.gitkeep
+
+# OS & Editors
+.DS_Store
+Thumbs.db
