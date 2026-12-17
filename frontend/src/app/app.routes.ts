@@ -1,20 +1,20 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/guards/auth.guard';
-import { LoginPlaceholderComponent } from './features/auth/login-placeholder.component';
-import { RegisterPlaceholderComponent } from './features/auth/register-placeholder.component';
+import { LoginComponent } from './features/auth/login/login.component';
+import { RegisterComponent } from './features/auth/register/register.component';
 import { ModelsPlaceholderComponent } from './features/models/models-placeholder.component';
 import { StudioPlaceholderComponent } from './features/studio/studio-placeholder.component';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: LoginPlaceholderComponent,
+    component: LoginComponent,
     canActivate: [guestGuard],
   },
   {
     path: 'register',
-    component: RegisterPlaceholderComponent,
+    component: RegisterComponent,
     canActivate: [guestGuard],
   },
   {

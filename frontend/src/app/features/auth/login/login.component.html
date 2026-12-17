@@ -1,0 +1,136 @@
+<section class="auth-viewport">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-brand">
+        <span class="auth-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2L20.5 6.9V17.1L12 22L3.5 17.1V6.9L12 2Z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M12 22V12M12 12L20.5 6.9M12 12L3.5 6.9"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="auth-wordmark">GLBcraft</span>
+      </div>
+      <p class="auth-subtitle">Turn real-life photos into game-ready .glb models</p>
+    </div>
+
+    <nav class="auth-tabs" aria-label="Authentication mode">
+      <a class="auth-tab" routerLink="/login" routerLinkActive="active">Sign In</a>
+      <a class="auth-tab" routerLink="/register" routerLinkActive="active">Create Account</a>
+    </nav>
+
+    @if (errorMessage()) {
+      <div class="error-banner" role="alert" aria-live="assertive">
+        <div class="error-banner-body">
+          <span>{{ errorMessage() }}</span>
+        </div>
+        <button
+          type="button"
+          class="error-dismiss"
+          aria-label="Dismiss error"
+          (click)="dismissError()"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="field-group">
+        <label for="login-email">Email</label>
+        <div class="input-wrapper">
+          <input
+            id="login-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="you@studio.dev"
+            [class.invalid]="showFieldError('email')"
+          />
+        </div>
+        @if (showFieldError('email')) {
+          <span class="field-error">
+            @if (form.controls.email.hasError('required')) {
+              Email is required.
+            } @else {
+              Enter a valid email address.
+            }
+          </span>
+        }
+      </div>
+
+      <div class="field-group">
+        <label for="login-password">Password</label>
+        <div class="input-wrapper">
+          <input
+            id="login-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="has-toggle"
+            [class.invalid]="showFieldError('password')"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            (click)="togglePasswordVisibility()"
+          >
+            @if (showPassword()) {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M3 3L21 21M10.58 10.58A2 2 0 0013.42 13.42M9.88 5.09A10.94 10.94 0 0112 4.9C17 4.9 21.27 8.01 23 12C22.27 13.66 21.17 15.13 19.79 16.29M6.53 6.53C4.47 7.89 2.86 9.79 2 12C3.73 15.99 8 19.1 13 19.1C14.53 19.1 15.98 18.81 17.31 18.28"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            } @else {
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M2 12C3.73 8.01 8 4.9 12 4.9C16 4.9 20.27 8.01 22 12C20.27 15.99 16 19.1 12 19.1C8 19.1 3.73 15.99 2 12Z"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                />
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            }
+          </button>
+        </div>
+        @if (showFieldError('password')) {
+          <span class="field-error">
+            @if (form.controls.password.hasError('required')) {
+              Password is required.
+            } @else {
+              Password must be at least 8 characters.
+            }
+          </span>
+        }
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Signing in…</span>
+        } @else {
+          <span>Sign In</span>
+        }
+      </button>
+    </form>
+
+    <div class="tier-pill">
+      <strong>Free Tier:</strong> 5 Models/Day • $0 Free Cloud GPU Included
+    </div>
+  </div>
+</section>
