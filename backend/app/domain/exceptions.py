@@ -23,3 +23,11 @@ class InvalidTokenError(DomainError):
 
 class TokenExpiredError(DomainError):
     """Raised when an access token has expired."""
+
+
+class InvalidImageError(DomainError):
+    """Raised when an uploaded image has an unsupported format or cannot be decoded."""
+
+
+class ImageTooLargeError(DomainError):
+    """Raised when an uploaded image exceeds the maximum allowed byte size."""

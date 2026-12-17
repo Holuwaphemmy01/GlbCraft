@@ -3,22 +3,31 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.adapters.outbound.image_processing.rembg_background_remover import (
+    RembgBackgroundRemover,
+)
 from app.adapters.outbound.persistence.mongo_user_repository import MongoUserRepository
+from app.adapters.outbound.storage.local_file_storage import LocalFileStorage
 from app.application.use_cases.auth_use_cases import (
     GetCurrentUserUseCase,
     LoginUserUseCase,
     RegisterUserUseCase,
 )
+from app.application.use_cases.remove_background_use_case import RemoveBackgroundUseCase
 from app.domain.exceptions import InvalidTokenError, TokenExpiredError
 from app.domain.models.user import User
+from app.domain.ports.outbound.background_remover import BackgroundRemover
+from app.domain.ports.outbound.file_storage import FileStorage
 from app.domain.ports.outbound.password_hasher import PasswordHasher
 from app.domain.ports.outbound.token_provider import TokenProvider
 from app.domain.ports.outbound.user_repository import UserRepository
+from app.infrastructure.config import get_settings
 from app.infrastructure.database import mongo_db
 from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.security.jwt_token_provider import JwtTokenProvider
 
 bearer_scheme = HTTPBearer(auto_error=False)
+_background_remover_singleton = RembgBackgroundRemover()
 
 
 def get_user_repository() -> UserRepository:
@@ -75,11 +84,10 @@ def get_current_user_use_case(
     )
 
 
-async def get_current_user(
+def require_bearer_token(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    use_case: GetCurrentUserUseCase = Depends(get_current_user_use_case),
-) -> User:
-    """Extract Bearer JWT, validate it, and return the authenticated User entity."""
+) -> str:
+    """Validate that a Bearer token is present before touching downstream repositories."""
     if (
         credentials is None
         or credentials.scheme.lower() != "bearer"
@@ -90,9 +98,16 @@ async def get_current_user(
             detail="Missing authentication token",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    return credentials.credentials
 
+
+async def get_current_user(
+    token: str = Depends(require_bearer_token),
+    use_case: GetCurrentUserUseCase = Depends(get_current_user_use_case),
+) -> User:
+    """Validate the Bearer JWT and return the authenticated User entity."""
     try:
-        return await use_case.execute(credentials.credentials)
+        return await use_case.execute(token)
     except TokenExpiredError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -105,3 +120,23 @@ async def get_current_user(
             detail="Invalid authentication token",
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
+
+
+def get_background_remover() -> BackgroundRemover:
+    """Return the singleton RembgBackgroundRemover so u2netp stays cached in memory."""
+    return _background_remover_singleton
+
+
+def get_file_storage() -> FileStorage:
+    """Return a LocalFileStorage bound to the configured workspace directory."""
+    return LocalFileStorage(get_settings().workspace_dir)
+
+
+def get_remove_background_use_case(
+    background_remover: BackgroundRemover = Depends(get_background_remover),
+    file_storage: FileStorage = Depends(get_file_storage),
+) -> RemoveBackgroundUseCase:
+    return RemoveBackgroundUseCase(
+        background_remover=background_remover,
+        file_storage=file_storage,
+    )

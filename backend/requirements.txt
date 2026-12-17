@@ -6,5 +6,9 @@ email-validator
 pymongo[srv]
 bcrypt
 PyJWT
+python-multipart
+Pillow
+onnxruntime
+rembg
 httpx
 pytest

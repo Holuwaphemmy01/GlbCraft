@@ -10,6 +10,7 @@ from pymongo.errors import PyMongoError
 
 from app.adapters.inbound.api.auth_router import router as auth_router
 from app.adapters.inbound.api.health_router import router as health_router
+from app.adapters.inbound.api.image_router import router as image_router
 from app.infrastructure.config import get_settings
 from app.infrastructure.database import mongo_db
 
@@ -49,6 +50,7 @@ def create_app() -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(auth_router)
+    application.include_router(image_router)
 
     return application
 
