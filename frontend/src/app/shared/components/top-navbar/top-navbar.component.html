@@ -1,0 +1,68 @@
+<header class="top-navbar">
+  <div class="nav-left">
+    <a class="brand-link" routerLink="/studio" aria-label="GLBcraft Studio home">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 2L20.5 6.9V17.1L12 22L3.5 17.1V6.9L12 2Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12 22V12M12 12L20.5 6.9M12 12L3.5 6.9"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+      <span class="brand-wordmark">GLBcraft</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Studio navigation">
+      <a class="nav-link" routerLink="/studio" routerLinkActive="active">Studio</a>
+      <a class="nav-link" routerLink="/models" routerLinkActive="active">My Models</a>
+    </nav>
+  </div>
+
+  <div class="nav-right">
+    <span
+      class="api-dot"
+      [class.online]="apiState() === 'online'"
+      [class.offline]="apiState() === 'offline'"
+      [title]="apiTooltip()"
+      [attr.aria-label]="apiTooltip()"
+      role="status"
+    ></span>
+
+    @if (currentUser(); as user) {
+      <div class="plan-credits-badge" title="Current plan and remaining credits">
+        <span class="plan-pill">{{ user.plan_tier }}</span>
+        <span class="credits-count">
+          {{ user.credits }} {{ user.credits === 1 ? 'credit' : 'credits' }}
+        </span>
+      </div>
+
+      <span class="user-email" [title]="user.email">{{ user.email }}</span>
+    }
+
+    <button
+      type="button"
+      class="logout-btn"
+      (click)="onLogout()"
+      aria-label="Log out"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M9 21H5A2 2 0 013 19V5A2 2 0 015 3H9M16 17L21 12L16 7M21 12H9"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span>Logout</span>
+    </button>
+  </div>
+</header>

@@ -5,6 +5,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { ModelsPlaceholderComponent } from './features/models/models-placeholder.component';
 import { StudioPlaceholderComponent } from './features/studio/studio-placeholder.component';
+import { StudioLayoutComponent } from './shared/layouts/studio-layout/studio-layout.component';
 
 export const routes: Routes = [
   {
@@ -18,19 +19,24 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
-    path: 'studio',
-    component: StudioPlaceholderComponent,
-    canActivate: [authGuard],
-  },
-  {
-    path: 'models',
-    component: ModelsPlaceholderComponent,
-    canActivate: [authGuard],
-  },
-  {
     path: '',
-    redirectTo: 'studio',
-    pathMatch: 'full',
+    component: StudioLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'studio',
+        component: StudioPlaceholderComponent,
+      },
+      {
+        path: 'models',
+        component: ModelsPlaceholderComponent,
+      },
+      {
+        path: '',
+        redirectTo: 'studio',
+        pathMatch: 'full',
+      },
+    ],
   },
   {
     path: '**',
