@@ -3,6 +3,9 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.adapters.outbound.ai_providers.hf_space_mesh_generator import (
+    HfSpaceMeshGenerator,
+)
 from app.adapters.outbound.image_processing.rembg_background_remover import (
     RembgBackgroundRemover,
 )
@@ -13,11 +16,13 @@ from app.application.use_cases.auth_use_cases import (
     LoginUserUseCase,
     RegisterUserUseCase,
 )
+from app.application.use_cases.generate_mesh_use_case import GenerateMeshUseCase
 from app.application.use_cases.remove_background_use_case import RemoveBackgroundUseCase
 from app.domain.exceptions import InvalidTokenError, TokenExpiredError
 from app.domain.models.user import User
 from app.domain.ports.outbound.background_remover import BackgroundRemover
 from app.domain.ports.outbound.file_storage import FileStorage
+from app.domain.ports.outbound.mesh_generator import MeshGenerator
 from app.domain.ports.outbound.password_hasher import PasswordHasher
 from app.domain.ports.outbound.token_provider import TokenProvider
 from app.domain.ports.outbound.user_repository import UserRepository
@@ -139,4 +144,19 @@ def get_remove_background_use_case(
     return RemoveBackgroundUseCase(
         background_remover=background_remover,
         file_storage=file_storage,
+    )
+
+
+def get_mesh_generator() -> MeshGenerator:
+    """Return the Hugging Face Spaces MeshGenerator adapter."""
+    return HfSpaceMeshGenerator()
+
+
+def get_generate_mesh_use_case(
+    file_storage: FileStorage = Depends(get_file_storage),
+    mesh_generator: MeshGenerator = Depends(get_mesh_generator),
+) -> GenerateMeshUseCase:
+    return GenerateMeshUseCase(
+        file_storage=file_storage,
+        mesh_generator=mesh_generator,
     )

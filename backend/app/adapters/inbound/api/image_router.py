@@ -14,7 +14,13 @@ from app.infrastructure.dependencies import (
     get_remove_background_use_case,
 )
 
-ALLOWED_FILE_SUBFOLDERS = {"uploads", "cutouts"}
+ALLOWED_FILE_SUBFOLDERS = {"uploads", "cutouts", "raw_meshes"}
+
+MEDIA_TYPE_BY_SUFFIX = {
+    ".png": "image/png",
+    ".glb": "model/gltf-binary",
+    ".obj": "text/plain",
+}
 
 router = APIRouter(prefix="/api", tags=["Image Processing"])
 
@@ -92,5 +98,5 @@ async def serve_workspace_image(
             detail="File not found.",
         )
 
-    media_type = "image/png" if file_path.suffix.lower() == ".png" else None
+    media_type = MEDIA_TYPE_BY_SUFFIX.get(file_path.suffix.lower())
     return FileResponse(path=file_path, media_type=media_type)

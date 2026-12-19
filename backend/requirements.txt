@@ -10,5 +10,6 @@ python-multipart
 Pillow
 onnxruntime
 rembg
+gradio_client
 httpx
 pytest

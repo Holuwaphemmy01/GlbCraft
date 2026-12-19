@@ -31,3 +31,15 @@ class InvalidImageError(DomainError):
 
 class ImageTooLargeError(DomainError):
     """Raised when an uploaded image exceeds the maximum allowed byte size."""
+
+
+class CutoutNotFoundError(DomainError):
+    """Raised when the preprocessed cutout for a job_id cannot be found."""
+
+
+class GpuProviderBusyError(DomainError):
+    """Raised when a free cloud GPU provider is busy, queued, rate-limited, or timed out."""
+
+
+class MeshGenerationError(DomainError):
+    """Raised when upstream 3D mesh generation fails unexpectedly."""
