@@ -59,8 +59,8 @@
     </div>
 
     <div class="field-group">
-      <span class="field-label">Mesh Resolution</span>
-      <div class="res-grid" role="group" aria-label="Mesh resolution">
+      <span class="field-label">Geometry Detail</span>
+      <div class="res-grid" role="group" aria-label="Geometry detail">
         @for (opt of resolutionOptions; track opt.value) {
           <button
             type="button"
@@ -128,8 +128,8 @@
       <span>
         {{
           mode() === 'colab'
-            ? 'Generating 3D mesh on Colab T4 GPU…'
-            : 'Generating 3D mesh on Hugging Face Space…'
+            ? 'Generating textured 3D mesh on Colab T4 GPU (30–90s)...'
+            : 'Generating 3D mesh on Hugging Face Space...'
         }}
       </span>
     } @else {

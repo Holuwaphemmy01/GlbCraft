@@ -1,6 +1,7 @@
 """Google Colab T4 GPU worker outbound adapter implementing the MeshGenerator port."""
 
 import gc
+import inspect
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -14,6 +15,7 @@ from app.domain.exceptions import (
 )
 from app.domain.ports.outbound.mesh_generator import MeshGenerator
 
+COLAB_CLIENT_TIMEOUT_SECONDS = 300.0
 COLAB_UNREACHABLE_MESSAGE = (
     "Could not reach your Colab GPU worker. Make sure the Colab tab is still running "
     "and paste the latest gradio.live URL."
@@ -78,6 +80,14 @@ class ColabMeshGenerator(MeshGenerator):
             return "glb"
         return "obj"
 
+    @staticmethod
+    def _create_client(worker_url: str) -> Client:
+        params = inspect.signature(Client.__init__).parameters
+        kwargs: dict[str, Any] = {}
+        if "httpx_kwargs" in params:
+            kwargs["httpx_kwargs"] = {"timeout": COLAB_CLIENT_TIMEOUT_SECONDS}
+        return Client(worker_url, **kwargs)
+
     def generate(
         self,
         image_path: Path,
@@ -92,7 +102,7 @@ class ColabMeshGenerator(MeshGenerator):
 
         try:
             try:
-                client = Client(worker_url)
+                client = self._create_client(worker_url)
                 raw_output = client.predict(
                     handle_file(str(image_path)),
                     mc_resolution,

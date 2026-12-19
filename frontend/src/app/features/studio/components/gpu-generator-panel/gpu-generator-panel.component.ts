@@ -35,6 +35,7 @@ export class GpuGeneratorPanelComponent {
     { value: 192, label: '192', tag: 'Fast' },
     { value: 256, label: '256', tag: 'Standard' },
     { value: 320, label: '320', tag: 'High' },
+    { value: 384, label: '384', tag: 'Ultra' },
   ];
 
   protected readonly mode = signal<GpuMode>('colab');
