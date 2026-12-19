@@ -1,0 +1,20 @@
+<div class="studio-grid">
+  <aside class="studio-sidebar" aria-label="Studio controls">
+    <app-photo-uploader (imageProcessed)="onImageProcessed($event)" />
+  </aside>
+
+  <section class="studio-stage" aria-label="Image inspection workspace">
+    <app-cutout-preview
+      [processedImage]="processedImage()"
+      (clearRequested)="onClearImage()"
+    />
+
+    @if (processedImage()) {
+      <div class="next-step-banner" role="status">
+        <span>
+          <strong>Ready for Step 2:</strong> Free Cloud GPU 3D Generation (Task 5)
+        </span>
+      </div>
+    }
+  </section>
+</div>

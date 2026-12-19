@@ -1,0 +1,114 @@
+@if (processedImage(); as image) {
+  <div class="preview-shell">
+    <div class="metadata-bar">
+      <div class="meta-left">
+        <span class="meta-filename" [title]="image.original_filename">
+          {{ image.original_filename }}
+        </span>
+        <span class="meta-dimensions">{{ image.width }} × {{ image.height }} px</span>
+        @if (image.bg_removed) {
+          <span class="status-pill removed">Background Removed (CPU)</span>
+        } @else {
+          <span class="status-pill kept">Original Kept</span>
+        }
+      </div>
+
+      <button type="button" class="clear-btn" (click)="onClear()">
+        Clear / Replace
+      </button>
+    </div>
+
+    <div class="comparison-grid">
+      <article class="preview-card">
+        <header class="card-header">
+          <span class="card-label">Original Photo</span>
+        </header>
+        <div class="canvas-box original-canvas">
+          @if (originalLoadError()) {
+            <div class="img-error" role="alert">
+              <p>Could not load original preview.</p>
+              <button type="button" class="retry-btn" (click)="retryImage('original')">
+                Retry
+              </button>
+            </div>
+          } @else {
+            <img
+              class="preview-img original-img"
+              [src]="originalSrc()"
+              [alt]="'Original photo: ' + image.original_filename"
+              (error)="onImageError('original')"
+            />
+          }
+        </div>
+      </article>
+
+      <article class="preview-card">
+        <header class="card-header">
+          <span class="card-label">Transparent Cutout</span>
+          <button
+            type="button"
+            class="checker-toggle"
+            (click)="toggleCheckerTheme()"
+            [attr.aria-label]="
+              checkerTheme() === 'dark'
+                ? 'Switch checkerboard to light background'
+                : 'Switch checkerboard to dark background'
+            "
+          >
+            {{ checkerTheme() === 'dark' ? 'Checker: Dark' : 'Checker: Light' }}
+          </button>
+        </header>
+        <div
+          class="canvas-box cutout-canvas"
+          [class.checker-dark]="checkerTheme() === 'dark'"
+          [class.checker-light]="checkerTheme() === 'light'"
+        >
+          @if (cutoutLoadError()) {
+            <div class="img-error" role="alert">
+              <p>Could not load cutout preview.</p>
+              <button type="button" class="retry-btn" (click)="retryImage('cutout')">
+                Retry
+              </button>
+            </div>
+          } @else {
+            <img
+              class="preview-img cutout-img"
+              [src]="cutoutSrc()"
+              [alt]="'Cutout preview: ' + image.original_filename"
+              (error)="onImageError('cutout')"
+            />
+          }
+        </div>
+      </article>
+    </div>
+  </div>
+} @else {
+  <div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <rect
+          x="3"
+          y="4"
+          width="18"
+          height="16"
+          rx="2.5"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+        <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" />
+        <path
+          d="M21 15L16.5 10.5L9 18"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+    <h2>Upload a real-life photo to inspect your cutout</h2>
+    <p class="guidance-tip">
+      Single-photo mode infers unseen sides automatically — use a clear 3/4 front
+      angle with the entire object inside the frame for the cleanest 3D geometry.
+    </p>
+  </div>
+}

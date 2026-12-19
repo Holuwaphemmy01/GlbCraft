@@ -4,7 +4,7 @@ import { authGuard, guestGuard } from './core/guards/auth.guard';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { ModelsPlaceholderComponent } from './features/models/models-placeholder.component';
-import { StudioPlaceholderComponent } from './features/studio/studio-placeholder.component';
+import { StudioComponent } from './features/studio/studio.component';
 import { StudioLayoutComponent } from './shared/layouts/studio-layout/studio-layout.component';
 
 export const routes: Routes = [
@@ -25,7 +25,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'studio',
-        component: StudioPlaceholderComponent,
+        component: StudioComponent,
       },
       {
         path: 'models',

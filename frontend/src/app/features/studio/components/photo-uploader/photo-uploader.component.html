@@ -1,0 +1,92 @@
+<div class="uploader-panel">
+  <div class="panel-header">
+    <span class="step-badge">Step 1</span>
+    <h3>Input Photo</h3>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="upload-error" role="alert" aria-live="assertive">
+      <span>{{ errorMessage() }}</span>
+      <button
+        type="button"
+        class="dismiss-btn"
+        aria-label="Dismiss error"
+        (click)="dismissError()"
+      >
+        ×
+      </button>
+    </div>
+  }
+
+  <div
+    class="dropzone"
+    role="button"
+    tabindex="0"
+    [class.drag-over]="isDragOver()"
+    [class.disabled]="isProcessing()"
+    (click)="openFileDialog()"
+    (keydown.enter)="openFileDialog()"
+    (keydown.space)="openFileDialog()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <input
+      #fileInput
+      type="file"
+      class="sr-only"
+      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+      [disabled]="isProcessing()"
+      (change)="onFileInputChange($event)"
+    />
+
+    @if (isProcessing()) {
+      <div class="processing-state" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="processing-title">
+          {{ removeBg() ? 'Removing background on CPU…' : 'Normalizing image…' }}
+        </span>
+        <span class="processing-sub">Resizing &amp; preparing clean RGBA PNG</span>
+      </div>
+    } @else {
+      <div class="dropzone-content">
+        <span class="upload-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 16V4M12 4L7 9M12 4L17 9M4 16V18A2 2 0 006 20H18A2 2 0 0020 18V16"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <p class="drop-title">Drop a photo here or <span>browse</span></p>
+        <p class="drop-sub">JPG, PNG, or WEBP • Up to 15 MB</p>
+
+        @if (selectedFile(); as file) {
+          <div class="file-chip">
+            <span class="file-name" [title]="file.name">{{ file.name }}</span>
+            <span class="file-size">{{ formatBytes(file.size) }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <label class="toggle-card" [class.disabled]="isProcessing()">
+    <div class="toggle-copy">
+      <span class="toggle-title">Remove Background (CPU)</span>
+      <span class="toggle-caption">Strips street/room clutter locally using u2netp</span>
+    </div>
+    <span class="switch">
+      <input
+        type="checkbox"
+        [checked]="removeBg()"
+        [disabled]="isProcessing()"
+        (change)="onToggleRemoveBg($event)"
+      />
+      <span class="slider"></span>
+    </span>
+  </label>
+</div>
