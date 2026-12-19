@@ -40,6 +40,59 @@
   }
 }
 
+.mesh-ready-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.mesh-ready-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.84rem;
+}
+
+.ready-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.mesh-meta {
+  color: var(--text-primary);
+  strong { color: #34d399; }
+}
+
+.mesh-next {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.download-raw-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--status-online);
+  color: #06281e;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 0.15s;
+
+  &:hover { opacity: 0.9; }
+}
+
 @media (max-width: 960px) {
   .studio-grid {
     grid-template-columns: 1fr;

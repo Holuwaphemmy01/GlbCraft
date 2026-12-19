@@ -14,5 +14,7 @@ class MeshGenerator(ABC):
         model_name: str,
         hf_token: str | None = None,
         custom_url: str | None = None,
+        mc_resolution: int = 256,
+        foreground_ratio: float = 0.85,
     ) -> tuple[bytes, str]:
         """Generate a 3D mesh and return (mesh_bytes, file_extension) where extension is 'glb' or 'obj'."""

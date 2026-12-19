@@ -10,6 +10,7 @@ from app.application.use_cases.generate_mesh_use_case import GenerateMeshUseCase
 from app.domain.exceptions import (
     CutoutNotFoundError,
     GpuProviderBusyError,
+    InvalidGpuUrlError,
     MeshGenerationError,
 )
 from app.domain.models.user import User
@@ -38,7 +39,15 @@ async def generate_mesh(
             mode=payload.mode,
             model_name=payload.model_name,
             hf_token=payload.hf_token,
+            custom_url=payload.custom_url,
+            mc_resolution=payload.mc_resolution,
+            foreground_ratio=payload.foreground_ratio,
         )
+    except InvalidGpuUrlError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
     except CutoutNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

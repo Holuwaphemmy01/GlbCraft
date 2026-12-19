@@ -43,3 +43,7 @@ class GpuProviderBusyError(DomainError):
 
 class MeshGenerationError(DomainError):
     """Raised when upstream 3D mesh generation fails unexpectedly."""
+
+
+class InvalidGpuUrlError(DomainError):
+    """Raised when a custom Colab/worker GPU URL is missing or malformed."""

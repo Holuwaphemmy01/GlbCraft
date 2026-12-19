@@ -12,27 +12,35 @@ SUPPORTED_MESH_FORMATS = {"glb", "obj"}
 
 
 class GenerateMeshUseCase:
-    """Validate cutout existence, invoke a 3D mesh generator off-thread, and persist the raw mesh."""
+    """Validate cutout existence, dispatch to the selected GPU provider off-thread, and persist raw mesh."""
 
     def __init__(
         self,
         file_storage: FileStorage,
-        mesh_generator: MeshGenerator,
+        mesh_generators: dict[str, MeshGenerator],
     ) -> None:
         self._file_storage = file_storage
-        self._mesh_generator = mesh_generator
+        self._mesh_generators = mesh_generators
 
     async def execute(
         self,
         job_id: str,
-        mode: str = "hf_space",
+        mode: str = "colab",
         model_name: str = "triposr",
         hf_token: str | None = None,
         custom_url: str | None = None,
+        mc_resolution: int = 256,
+        foreground_ratio: float = 0.85,
     ) -> GeneratedMeshResult:
         if model_name not in SUPPORTED_MODELS:
             raise MeshGenerationError(
                 f"Unsupported model '{model_name}'. Expected 'triposr' or 'trellis'."
+            )
+
+        generator = self._mesh_generators.get(mode)
+        if generator is None:
+            raise MeshGenerationError(
+                f"Unsupported GPU mode '{mode}'. Expected one of: {', '.join(self._mesh_generators)}."
             )
 
         cutout_filename = f"{job_id}_cutout.png"
@@ -43,11 +51,13 @@ class GenerateMeshUseCase:
             )
 
         mesh_bytes, raw_ext = await asyncio.to_thread(
-            self._mesh_generator.generate,
+            generator.generate,
             cutout_path,
             model_name,
             hf_token,
             custom_url,
+            mc_resolution,
+            foreground_ratio,
         )
 
         mesh_format = raw_ext.lower().lstrip(".")

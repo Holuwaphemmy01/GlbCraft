@@ -1,0 +1,143 @@
+<div class="gpu-panel">
+  <div class="panel-header">
+    <span class="step-badge">Step 2</span>
+    <h3>Free Cloud GPU 3D Generation</h3>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="gen-error" role="alert" aria-live="assertive">
+      <span>{{ errorMessage() }}</span>
+      <button
+        type="button"
+        class="dismiss-btn"
+        aria-label="Dismiss error"
+        (click)="dismissError()"
+      >
+        ×
+      </button>
+    </div>
+  }
+
+  <div class="mode-pills" role="group" aria-label="GPU provider mode">
+    <button
+      type="button"
+      class="mode-pill"
+      [class.active]="mode() === 'colab'"
+      [disabled]="isGenerating()"
+      (click)="selectMode('colab')"
+    >
+      Google Colab T4
+      <span class="pill-tag">Recommended</span>
+    </button>
+    <button
+      type="button"
+      class="mode-pill"
+      [class.active]="mode() === 'hf_space'"
+      [disabled]="isGenerating()"
+      (click)="selectMode('hf_space')"
+    >
+      Hugging Face Space
+    </button>
+  </div>
+
+  @if (mode() === 'colab') {
+    <div class="field-group">
+      <label for="colab-url-input">Colab Gradio URL</label>
+      <input
+        id="colab-url-input"
+        type="url"
+        placeholder="https://xxxx.gradio.live"
+        [value]="colabUrl()"
+        [disabled]="isGenerating()"
+        (input)="onColabUrlInput($event)"
+      />
+      @if (colabUrl().trim() && !isColabUrlValid()) {
+        <span class="field-warn">Enter a valid http:// or https:// gradio.live URL.</span>
+      } @else {
+        <span class="field-hint">Saved automatically in this browser.</span>
+      }
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Mesh Resolution</span>
+      <div class="res-grid" role="group" aria-label="Mesh resolution">
+        @for (opt of resolutionOptions; track opt.value) {
+          <button
+            type="button"
+            class="res-btn"
+            [class.active]="mcResolution() === opt.value"
+            [disabled]="isGenerating()"
+            (click)="selectResolution(opt.value)"
+          >
+            <strong>{{ opt.label }}</strong>
+            <span>{{ opt.tag }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="field-group">
+      <span class="field-label">3D Model</span>
+      <div class="model-grid" role="group" aria-label="Hugging Face 3D model">
+        <button
+          type="button"
+          class="res-btn"
+          [class.active]="modelName() === 'triposr'"
+          [disabled]="isGenerating()"
+          (click)="selectModel('triposr')"
+        >
+          <strong>TripoSR</strong>
+          <span>Fast</span>
+        </button>
+        <button
+          type="button"
+          class="res-btn"
+          [class.active]="modelName() === 'trellis'"
+          [disabled]="isGenerating()"
+          (click)="selectModel('trellis')"
+        >
+          <strong>TRELLIS</strong>
+          <span>Detailed</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label for="hf-token-input">HF Token (Optional)</label>
+      <input
+        id="hf-token-input"
+        type="password"
+        autocomplete="off"
+        placeholder="hf_..."
+        [value]="hfToken()"
+        [disabled]="isGenerating()"
+        (input)="onHfTokenInput($event)"
+      />
+      <span class="field-hint">Leave blank for $0 public Space queue.</span>
+    </div>
+  }
+
+  <button
+    type="button"
+    class="generate-btn"
+    [disabled]="!canGenerate()"
+    (click)="onGenerate()"
+  >
+    @if (isGenerating()) {
+      <span class="spinner" aria-hidden="true"></span>
+      <span>
+        {{
+          mode() === 'colab'
+            ? 'Generating 3D mesh on Colab T4 GPU…'
+            : 'Generating 3D mesh on Hugging Face Space…'
+        }}
+      </span>
+    } @else {
+      <span>Generate 3D Model (.glb)</span>
+    }
+  </button>
+
+  @if (!processedImage()) {
+    <p class="prereq-note">Upload a photo in Step 1 to enable 3D generation.</p>
+  }
+</div>

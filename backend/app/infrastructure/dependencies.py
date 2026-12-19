@@ -3,6 +3,9 @@
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.adapters.outbound.ai_providers.colab_mesh_generator import (
+    ColabMeshGenerator,
+)
 from app.adapters.outbound.ai_providers.hf_space_mesh_generator import (
     HfSpaceMeshGenerator,
 )
@@ -152,11 +155,27 @@ def get_mesh_generator() -> MeshGenerator:
     return HfSpaceMeshGenerator()
 
 
+def get_colab_mesh_generator() -> MeshGenerator:
+    """Return the Google Colab T4 GPU MeshGenerator adapter."""
+    return ColabMeshGenerator()
+
+
+def get_mesh_generators(
+    colab_generator: MeshGenerator = Depends(get_colab_mesh_generator),
+    hf_generator: MeshGenerator = Depends(get_mesh_generator),
+) -> dict[str, MeshGenerator]:
+    """Return the mapping of GPU mode -> MeshGenerator implementation."""
+    return {
+        "colab": colab_generator,
+        "hf_space": hf_generator,
+    }
+
+
 def get_generate_mesh_use_case(
     file_storage: FileStorage = Depends(get_file_storage),
-    mesh_generator: MeshGenerator = Depends(get_mesh_generator),
+    mesh_generators: dict[str, MeshGenerator] = Depends(get_mesh_generators),
 ) -> GenerateMeshUseCase:
     return GenerateMeshUseCase(
         file_storage=file_storage,
-        mesh_generator=mesh_generator,
+        mesh_generators=mesh_generators,
     )

@@ -1,6 +1,10 @@
 <div class="studio-grid">
   <aside class="studio-sidebar" aria-label="Studio controls">
     <app-photo-uploader (imageProcessed)="onImageProcessed($event)" />
+    <app-gpu-generator-panel
+      [processedImage]="processedImage()"
+      (meshGenerated)="onMeshGenerated($event)"
+    />
   </aside>
 
   <section class="studio-stage" aria-label="Image inspection workspace">
@@ -9,10 +13,30 @@
       (clearRequested)="onClearImage()"
     />
 
-    @if (processedImage()) {
+    @if (generatedMesh(); as mesh) {
+      <div class="mesh-ready-banner" role="status" aria-live="polite">
+        <div class="mesh-ready-info">
+          <span class="ready-pill">Raw 3D Mesh Ready</span>
+          <span class="mesh-meta">
+            <strong>.{{ mesh.raw_mesh_format }}</strong> •
+            {{ formatSizeMb(mesh.file_size_bytes) }}
+          </span>
+          <span class="mesh-next">
+            Ready for Task 7 (Mesh Optimizer) &amp; Task 8 (3D Viewer)
+          </span>
+        </div>
+        <a
+          class="download-raw-btn"
+          [href]="mesh.raw_mesh_url"
+          [attr.download]="mesh.job_id + '_raw.' + mesh.raw_mesh_format"
+        >
+          Download Raw .{{ mesh.raw_mesh_format }}
+        </a>
+      </div>
+    } @else if (processedImage()) {
       <div class="next-step-banner" role="status">
         <span>
-          <strong>Ready for Step 2:</strong> Free Cloud GPU 3D Generation (Task 5)
+          <strong>Ready for Step 2:</strong> Generate your 3D mesh using the Cloud GPU panel.
         </span>
       </div>
     }

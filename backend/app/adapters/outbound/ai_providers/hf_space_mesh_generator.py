@@ -123,6 +123,8 @@ class HfSpaceMeshGenerator(MeshGenerator):
         model_name: str,
         hf_token: str | None = None,
         custom_url: str | None = None,
+        mc_resolution: int = 256,
+        foreground_ratio: float = 0.85,
     ) -> tuple[bytes, str]:
         space_id = HF_SPACE_MAP.get(model_name)
         if space_id is None:
